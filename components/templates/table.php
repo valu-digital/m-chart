@@ -3,7 +3,7 @@
 	$set_name = '';
 
 	if ( $multiple ) {
-		$set_name = ': ' . $post_meta['set_names'][ $set ];
+		$set_name = ': ' . esc_html( $post_meta['set_names'][ $set ] ?? '' );
 	}
 
 	if ( isset( m_chart()->parse()->value_labels['first_row'] ) ) {

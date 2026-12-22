@@ -428,7 +428,7 @@ class M_Chart {
 				} elseif ( 'data' == $field ) {
 					$chart_meta[ $field ]['sets'] = $meta[ $field ];
 				} elseif ( 'set_names' == $field ) {
-					$chart_meta[ $field ] = array_values( $meta[ $field ] );
+					$chart_meta[ $field ] = array_map( 'sanitize_text_field', array_values( (array) $meta[ $field ] ) );
 				} elseif ( in_array( $field, array( 'labels', 'y_min', 'legend' ) ) ) {
 					$chart_meta[ $field ] = (bool) $meta[ $field ];
 				} elseif ( 'height' == $field ) {
@@ -457,12 +457,12 @@ class M_Chart {
 
 		// If the data value is not an array we asume it is JSON encoded (i.e. from Handsontable)
 		if ( ! is_array( $chart_meta['data']['sets'] ) && '' != $chart_meta['data']['sets'] ) {
-			$chart_meta['data']['sets'] = json_decode( stripslashes( $chart_meta['data']['sets'] ) );
+			$chart_meta['data']['sets'] = json_decode( stripslashes( $chart_meta['data']['sets'] ), true );
 		}
 
 		// Validate the data array
 		foreach ( $chart_meta['data']['sets'] as $key => $data ) {
-			$chart_meta['data'][ $key ] = $this->validate_data( $data );
+			$chart_meta['data']['sets'][ $key ] = $this->validate_data( $data );
 		}
 
 		// Allow plugins to validate their own custom meta
@@ -472,26 +472,42 @@ class M_Chart {
 	}
 
 	/**
-	 * Runs all of the raw data array values through wp_filter_nohtml_kses
+	 * Removes HTML from all of the raw data array values
 	 *
-	 * @param array $data an array of data as passed by the user
+	 * @param array $data an unslashed array of data as passed by the user
 	 *
 	 * @return array of validated data
 	 */
 	function validate_data( $data ) {
 		if ( ! is_array( $data ) ) {
-			return wp_filter_nohtml_kses( $data );
+			return $this->strip_html( $data );
 		}
 
 		foreach ( $data as $key => $value ) {
-			if ( is_array( $value ) ) {
-				$data[ $key ] = $this->validate_data( $value );
-			} else {
-				$data[ $key ] = wp_filter_nohtml_kses( (string) $value );
-			}
+			$data[ $key ] = $this->validate_data( $value );
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Removes HTML from a single value
+	 *
+	 * Kses also encodes characters like & and <, so values without any HTML are returned as is.
+	 * Otherwise the encoded characters would show up in the spreadsheet.
+	 *
+	 * @param mixed $value a value from the data array
+	 *
+	 * @return mixed the value without HTML
+	 */
+	private function strip_html( $value ) {
+		if ( ! is_string( $value ) ) {
+			return $value;
+		}
+
+		$clean = wp_kses( $value, 'strip' );
+
+		return wp_specialchars_decode( $clean, ENT_NOQUOTES ) === $value ? $value : $clean;
 	}
 
 

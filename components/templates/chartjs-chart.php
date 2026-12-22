@@ -14,7 +14,7 @@ if ( '' != $args['width'] && 'responsive' != $args['width'] ) {
     var m_chart_container_<?php echo absint( $post_id ); ?>_<?php echo absint( $this->instance ); ?>_canvas = document.getElementById('m-chart-<?php echo absint( $post_id ); ?>-<?php echo absint( $this->instance ); ?>').getContext('2d');
 
     var m_chart_chartjs_<?php echo absint( $post_id ); ?>_<?php echo absint( $this->instance ); ?> = {
-        chart_args: <?php echo $this->unicode_aware_stripslashes( json_encode( $this->library( 'chartjs' )->get_chart_args( $post_id, $args ), JSON_HEX_QUOT ) ); ?>,
+        chart_args: <?php echo wp_json_encode( $this->library( 'chartjs' )->get_chart_args( $post_id, $args ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>,
         post_id: <?php echo absint( $post_id ); ?>,
         instance: <?php echo absint( $this->instance ); ?>,
         render_1: true
