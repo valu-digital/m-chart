@@ -792,8 +792,7 @@ class M_Chart_Chartjs {
 
 		$string = str_replace( $find, $replace, $string );
 
-		// @TODO: See if this addslashes/stripslashes is still necessary (need to remember why I did it first...)
-		return addslashes( stripslashes( $string ) );
+		return stripslashes( $string );
 	}
 
 	/**
